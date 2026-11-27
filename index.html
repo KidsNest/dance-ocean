@@ -116,6 +116,20 @@
   .creature.selected{filter:drop-shadow(0 0 7px var(--sun)) drop-shadow(0 0 3px var(--sun));}
   .creature.beat .sprite{ animation:squish .28s ease-out; }
   @keyframes squish{0%{transform:scale(1) var(--flip);}40%{transform:scale(1.16,.84) var(--flip);}100%{transform:scale(1) var(--flip);}}
+  /* v45: growing up by choice. A ready creature that clings to a stem keeps still, only its legs twitch now and then. */
+  .creature.body-cling .sprite{transition:none;}
+  .creature .sprite .legs{transform-box:fill-box;transform-origin:50% 50%;animation:legTwitch 6s ease-in-out infinite;}
+  @keyframes legTwitch{0%,84%,100%{transform:rotate(0deg);}88%{transform:rotate(7deg);}92%{transform:rotate(-6deg);}96%{transform:rotate(3deg);}}
+  /* Tadpole -> Frog: the tail shrinks away */
+  .creature .sprite .tail{transform-box:fill-box;transform-origin:100% 50%;transition:transform 1.4s ease-in, opacity 1.4s ease-in;}
+  .creature.morphing .sprite .tail{transform:scaleX(.05);opacity:.3;}
+  /* Dragonfly Nymph -> Dragonfly: the back glows and splits, then the wings open */
+  .creature.emerging .sprite .back-glow{animation:backGlow 1.4s ease-in forwards;}
+  @keyframes backGlow{0%{opacity:0;}60%{opacity:1;}100%{opacity:1;}}
+  .creature.new-wings .sprite .wings{transform-box:fill-box;transform-origin:50% 100%;animation:wingsOpen 2.4s ease-out both;}
+  @keyframes wingsOpen{0%{transform:scale(.15,.25);opacity:.5;}100%{transform:scale(1);opacity:1;}}
+  /* the empty skin left on the stem: not a creature, can't be tapped, fades away */
+  .creature-shell{position:absolute;pointer-events:none;opacity:.8;filter:saturate(.5) brightness(1.1);transition:opacity var(--fade,15s) linear;}
 
   /* a banner that may need two lines: a full-width row that floats up, with the text centred inside it (the float-up animation replaces any transform, so translate(-50%) can't be used to centre) */
   .levelup-row.overlay{position:fixed;z-index:300;} /* v42: above Field Notes (z-index 50) */
@@ -402,6 +416,7 @@
     <button class="btn primary" id="musicBtn">▶ Music</button>
     <button class="btn" id="actionBtn">🍚 Feed</button>
     <button class="btn ghost" id="dexSelBtn" style="display:none;" aria-label="Field Notes">📖</button>
+    <button class="btn ghost" id="growBtn" style="display:none;">✨ Grow Up</button>
     <button class="btn ghost" id="addBtn">✨ New Friend (3🍚)</button>
     <button class="btn ghost" id="treatBtn" style="display:none;">🍬 Perk Up (8💎)</button>
     <button class="btn ghost" id="releaseBtn" style="display:none;">🕊️ Release</button>
@@ -745,44 +760,122 @@ function svgSeaPig(mood){
   </svg>`;
 }
 
-/* ============ v43: TEMPORARY ART for Rice Paddy and Tide Pool ============
-   Simple stand-in shapes so the rules, the change of form and the water/air zones can be tried now.
-   They are redrawn in v44 after the real-creature check (concept doc ch.10). Dark creatures get a light outline (spec 2.11). */
+/* ============ v43: ART for Rice Paddy and Tide Pool ============
+   v45: the four that change form (Tadpole -> Tree Frog, Dragonfly Nymph -> Autumn Darter) and their ready looks are the real art,
+   drawn after the real-creature check (concept doc ch.10, 2026-11-24). The rest are still simple stand-ins, redrawn in v46.
+   Dark creatures get a light outline (spec 2.11). */
 function svgTadpole(mood){
+  // Japanese tree frog tadpole: round body, eyes set far apart at the edge of the head (seen from the side: high and to the front),
+  // a tall see-through fin that starts on the back, olive-brown with a few dark speckles. Pale outline (spec 2.11).
   return `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
-    <path d="M46,30 Q26,14 2,22 Q16,30 2,38 Q26,46 46,30 Z" fill="#A08E68" stroke="#F1E2D2" stroke-width="2"/>
-    <ellipse cx="64" cy="30" rx="26" ry="20" fill="#7A6A4A" stroke="#F1E2D2" stroke-width="2.5"/>
-    ${eyeSVG(78,24,5,mood)}
+    <g class="tail">
+      <path d="M50,24 Q30,8 4,22 Q2,30 4,38 Q30,50 50,38 Z" fill="#E8E2C4" fill-opacity=".75" stroke="#F4EEDC" stroke-width="1.5"/>
+      <path d="M52,28 Q30,26 6,30 Q30,35 52,34 Z" fill="#8A7A4E"/>
+      <g fill="#6E6038"><circle cx="30" cy="20" r="1.3"/><circle cx="20" cy="39" r="1.1"/><circle cx="38" cy="42" r="1"/></g>
+    </g>
+    <ellipse cx="66" cy="31" rx="25" ry="18" fill="#8A7A4E" stroke="#F1E6CC" stroke-width="2.2"/>
+    <ellipse cx="68" cy="39" rx="17" ry="8" fill="#C9BE90"/>
+    <g fill="#6A5C36"><circle cx="58" cy="22" r="2"/><circle cx="70" cy="19" r="1.6"/><circle cx="52" cy="30" r="1.5"/></g>
+    <path d="M88,36 Q90,38 88,40" stroke="#4E4428" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    ${eyeSVG(80,23,5,mood)}
+  </svg>`;
+}
+function svgTadpoleReady(mood){
+  // Ready to leave the water: back legs first, then the front legs (left one first) — all four are out, the tail is still long.
+  // It has stopped eating and breathes air, so it waits just under the water line.
+  return `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+    <g class="tail">
+      <path d="M48,25 Q30,10 4,22 Q2,30 4,38 Q30,49 48,37 Z" fill="#E8E2C4" fill-opacity=".75" stroke="#F4EEDC" stroke-width="1.5"/>
+      <path d="M50,28 Q30,26 6,30 Q30,35 50,34 Z" fill="#7E7C48"/>
+    </g>
+    <path d="M50,42 Q40,52 46,55 L58,56" stroke="#7E8A48" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#9AAE5A"><circle cx="59" cy="56.5" r="1.8"/><circle cx="62" cy="55" r="1.8"/></g>
+    <ellipse cx="66" cy="31" rx="24" ry="16.5" fill="#8C8E52" stroke="#F1E6CC" stroke-width="2.2"/>
+    <ellipse cx="68" cy="38" rx="16" ry="7" fill="#CBC894"/>
+    <path d="M76,42 L80,51 L85,51" stroke="#7E8A48" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="86" cy="51" r="1.6" fill="#9AAE5A"/>
+    <path d="M88,34 Q92,36 89,39" stroke="#4E4428" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    ${eyeSVG(80,23,5,mood)}
   </svg>`;
 }
 function svgFrog(mood){
+  // Tree frog (Japanese tree frogs, east and west): small and compact, bright yellow-green, pale belly,
+  // a dark band from the nose through the eye and over the eardrum (how it differs from Schlegel's green tree frog), round sticky pads on the toes.
   return `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
-    <path d="M24,46 Q6,58 28,57 L44,57" stroke="#4E9A34" stroke-width="8" fill="none" stroke-linecap="round"/>
-    <ellipse cx="50" cy="38" rx="34" ry="17" fill="#6CC24A"/>
-    <ellipse cx="58" cy="45" rx="22" ry="8" fill="#E6F4C4"/>
-    <path d="M66,50 L70,58 M74,49 L80,57" stroke="#4E9A34" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="70" cy="22" r="12" fill="#6CC24A"/>
-    ${eyeSVG(72,21,5.5,mood)}
-    <path d="M80,37 Q87,39 85,44" stroke="#2F5E20" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M36,46 Q20,44 20,52 Q22,57 38,56 L50,56" stroke="#5AAE3C" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#8BD06A"><circle cx="52" cy="56" r="2.5"/><circle cx="55.5" cy="54" r="2.3"/><circle cx="48" cy="57.5" r="2.1"/></g>
+    <path d="M26,42 Q26,22 54,18 Q78,16 88,26 Q94,32 90,40 Q80,50 56,50 Q30,52 26,42 Z" fill="#6CC24A"/>
+    <path d="M32,45 Q56,53 86,41 Q78,49 56,50 Q36,51 32,45 Z" fill="#EAF6D4"/>
+    <ellipse cx="40" cy="42" rx="12" ry="8" fill="#5AAE3C"/>
+    <path d="M74,43 L78,53" stroke="#5AAE3C" stroke-width="4.5" stroke-linecap="round"/>
+    <g fill="#8BD06A"><circle cx="76" cy="55" r="2.2"/><circle cx="80" cy="54.5" r="2.2"/></g>
+    <path d="M91,30 Q85,25 78,25 Q70,26 64,34" stroke="#3E4A30" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+    <circle cx="68" cy="31" r="2.8" fill="#4E5838"/>
+    <path d="M84,39 Q89,39 92,36" stroke="#2F5E20" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <circle cx="90" cy="29.5" r="0.9" fill="#2F5E20"/>
+    ${eyeSVG(79,24,5,mood)}
   </svg>`;
 }
 function svgDragonflyNymph(mood){
+  // Autumn darter nymph: short, stocky body, big eyes on the sides of the head, small wing buds on the back,
+  // little spines along the top and sides of the belly end, six legs. Muddy olive with a pale outline (spec 2.11).
   return `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
-    <path d="M30,40 L22,54 M46,42 L44,56 M62,40 L68,54" stroke="#6E7A3A" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="40" cy="32" rx="32" ry="12" fill="#8C9A4C" stroke="#F1EFD2" stroke-width="2"/>
-    <path d="M20,26 L20,38 M32,22 L32,42" stroke="#6E7A3A" stroke-width="2.5"/>
-    <circle cx="78" cy="30" r="13" fill="#8C9A4C" stroke="#F1EFD2" stroke-width="2"/>
-    ${eyeSVG(82,26,5,mood)}
+    <g stroke="#6A7038" stroke-width="3.2" stroke-linecap="round" fill="none">
+      <path d="M56,38 L50,48 L44,54"/><path d="M64,39 L64,50 L60,56"/><path d="M72,38 L78,48 L84,52"/>
+    </g>
+    <path d="M10,30 Q12,18 34,18 Q56,18 60,28 Q60,40 34,42 Q12,42 10,30 Z" fill="#8E9250" stroke="#F1EFD2" stroke-width="2"/>
+    <g fill="#6E7238"><path d="M20,19 l2,-4 l2,4 z"/><path d="M28,18 l2,-4 l2,4 z"/><path d="M36,18 l2,-4 l2,4 z"/><path d="M8,32 l-4,2 l4,2 z"/></g>
+    <path d="M22,22 L22,38 M32,21 L32,40 M42,21 L42,40" stroke="#767A40" stroke-width="1.8"/>
+    <ellipse cx="66" cy="30" rx="11" ry="9" fill="#9AA05A" stroke="#F1EFD2" stroke-width="2"/>
+    <ellipse cx="58" cy="23" rx="9" ry="3.5" fill="#B0B66C" stroke="#767A40" stroke-width="1.2"/>
+    <ellipse cx="84" cy="30" rx="11" ry="10" fill="#8E9250" stroke="#F1EFD2" stroke-width="2"/>
+    <path d="M90,38 Q94,40 96,37" stroke="#5A5E30" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    ${eyeSVG(87,26,5,mood)}
   </svg>`;
 }
-function svgDragonfly(mood){
+function svgNymphReady(mood){
+  // Ready to come out: the wing buds have swollen, it has stopped eating and climbed a rice stem, head up. Seen from the back.
+  return `<svg viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg">
+    <g class="legs" stroke="#6A7038" stroke-width="3.4" stroke-linecap="round" fill="none">
+      <path d="M22,36 L10,30 L6,22"/><path d="M38,36 L50,30 L54,22"/>
+      <path d="M21,44 L8,46 L4,54"/><path d="M39,44 L52,46 L56,54"/>
+      <path d="M22,52 L10,62 L8,72"/><path d="M38,52 L50,62 L52,72"/>
+    </g>
+    <path d="M30,46 Q44,50 44,68 Q42,90 30,96 Q18,90 16,68 Q16,50 30,46 Z" fill="#8E9250" stroke="#F1EFD2" stroke-width="2"/>
+    <path d="M20,66 L40,66 M19,75 L41,75 M21,84 L39,84" stroke="#767A40" stroke-width="2"/>
+    <g fill="#6E7238"><path d="M28,64 l2,-4 l2,4 z"/><path d="M28,73 l2,-4 l2,4 z"/><path d="M28,82 l2,-4 l2,4 z"/></g>
+    <ellipse cx="30" cy="40" rx="13" ry="10" fill="#9AA05A" stroke="#F1EFD2" stroke-width="2"/>
+    <ellipse cx="24" cy="54" rx="5" ry="13" fill="#BCC27A" stroke="#767A40" stroke-width="1.4"/>
+    <ellipse cx="36" cy="54" rx="5" ry="13" fill="#BCC27A" stroke="#767A40" stroke-width="1.4"/>
+    <g class="back-glow" opacity="0"><ellipse cx="30" cy="42" rx="11" ry="12" fill="#FFF6B0"/><path d="M30,32 L30,52" stroke="#E8B830" stroke-width="2" stroke-linecap="round"/></g>
+    <path d="M14,24 Q14,12 30,12 Q46,12 46,24 Q44,32 30,32 Q16,32 14,24 Z" fill="#8E9250" stroke="#F1EFD2" stroke-width="2"/>
+    ${eyeSVG(21,21,4.5,mood)}${eyeSVG(39,21,4.5,mood)}
+  </svg>`;
+}
+/* v45: a new Dragonfly is pale yellow and turns red while you watch (ripe: 0 = just out, 1 = red).
+   Real Akiakane turn red over weeks; here it is quick (the "how" may be make-believe, spec 2.10). */
+function mixColor(a, b, t){
+  const p = h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const x = p(a), y = p(b);
+  return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('');
+}
+function svgDragonfly(mood, ripe){
+  // Autumn darter: thin belly that is red on a grown-up male (pale yellow when just out, red by autumn), the chest less red,
+  // clear wings (two pairs), big eyes that cover most of the head.
+  const t = ripe==null ? 1 : Math.max(0, Math.min(1, ripe));
+  const body = mixColor('#F2DC8C','#E2483A',t), chest = mixColor('#E6CC7A','#B9653A',t), seg = mixColor('#D9C070','#B8352A',t);
   return `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="54" cy="16" rx="22" ry="8" fill="#E6F6FF" stroke="#8EC3DE" stroke-width="1.5" transform="rotate(-12 54 16)"/>
-    <ellipse cx="66" cy="18" rx="22" ry="8" fill="#E6F6FF" stroke="#8EC3DE" stroke-width="1.5" transform="rotate(10 66 18)"/>
-    <rect x="4" y="30" width="62" height="7" rx="3.5" fill="#E2483A"/>
-    <ellipse cx="72" cy="33" rx="10" ry="8" fill="#C9542E"/>
-    <circle cx="86" cy="31" r="9" fill="#E2483A"/>
-    ${eyeSVG(89,28,4.5,mood)}
+    <g class="wings">
+      <path d="M66,26 Q52,4 22,6 Q16,10 22,13 Q46,16 64,28 Z" fill="#EAF6FF" fill-opacity=".85" stroke="#8EC3DE" stroke-width="1.2"/>
+      <path d="M70,26 Q66,6 46,2 Q40,4 44,8 Q60,14 68,28 Z" fill="#EAF6FF" fill-opacity=".85" stroke="#8EC3DE" stroke-width="1.2"/>
+      <path d="M40,10 Q50,14 60,22 M54,6 Q62,12 66,22" stroke="#B5D8EA" stroke-width=".8" fill="none"/>
+    </g>
+    <path d="M4,31 Q30,29 62,30 L62,35 Q30,36 4,34 Z" fill="${body}"/>
+    <path d="M14,30 L14,35 M24,30 L24,35 M34,30 L34,35 M44,30 L44,35 M54,30 L54,35" stroke="${seg}" stroke-width="1.2"/>
+    <ellipse cx="70" cy="32" rx="10" ry="8" fill="${chest}"/>
+    <g stroke="#5A3A28" stroke-width="1.8" stroke-linecap="round"><path d="M66,39 L62,46"/><path d="M71,40 L70,48"/><path d="M75,39 L78,46"/></g>
+    <circle cx="86" cy="30" r="9" fill="${body}"/>
+    ${eyeSVG(88,27,5,mood)}
   </svg>`;
 }
 function svgWaterBug(mood){
@@ -867,17 +960,21 @@ const SPECIES = {
     {key:'giantisopod', name:'Giant Isopod', jp:"ダイオウグソクムシ", fact:{ja:"海の底に落ちてきた魚などを食べる「深海の掃除屋」。日本の水族館では、5年以上何も食べずに生きた子がいた。", en:"A deep-sea cleaner that eats dead fish that sink to the sea floor. One at an aquarium in Japan lived more than 5 years without eating."}, hidden:true, body:'crab', draw:svgGiantIsopod},
     {key:'seapig',      name:'Sea Pig', jp:"センジュナマコ", fact:{ja:"ナマコの仲間では、めずらしく足で海の底を歩く。上から落ちてくるマリンスノーを食べる。何百匹も集まっていることがある。", en:"One of the only sea cucumbers that walks on legs. It eats marine snow that falls to the sea floor, and is sometimes found in groups of hundreds."}, hidden:true, body:'snail', draw:svgSeaPig},
   ],
-  /* v43: Rice Paddy and Tide Pool. Art and facts are temporary (v44 after the real-creature check).
-     zone (only used in worlds with a water surface): 'water' (default) / 'air' / 'both'.
-     forms: from that Stage on, the creature has another name and look (a feature of the creature, not a rule of the world). */
+  /* v43: Rice Paddy and Tide Pool. Art and facts are temporary (drawn after the real-creature check).
+     zone (only used in worlds with a water surface): 'water' (default) / 'air' / 'both' / 'surface' (just under the water line) / 'stem' (clings to a stem of the world, above the water).
+     forms (v45): the looks after the first one, in order. A form with stage comes by itself at that Stage (the "ready" look).
+     A form with grow comes only when the child presses ✨ Grow Up and says yes. morph: how the change looks ('tail' = the tail shrinks, 'emerge' = comes out of its skin, leaving it on the stem).
+     A feature of the creature, not a rule of the world. */
   paddy:[
-    {key:'tadpole', name:'Tadpole', jp:"オタマジャクシ", fact:{ja:"(説明は次の版で、本物の生き物を調べてから書きます)", en:"(The real-animal notes come in the next version, after checking the real creature.)"}, body:'fish', zone:'water', draw:svgTadpole,
-      forms:[{stage:10, name:'Frog', jp:"カエル", emoji:'🐸', body:'turtle', zone:'both', draw:svgFrog}]},
+    {key:'tadpole', name:'Tadpole', jp:"オタマジャクシ", fact:{ja:"後ろ足、前足の順に足が生えて、しっぽが縮むとカエルになる。オスは雨が近いと、昼でも鳴く。2025年、日本のアマガエルは東と西で別の種類だと分かった。", en:"Its back legs grow first, then its front legs, and its tail shrinks away. Males croak when rain is coming, even in the daytime. In 2025, scientists found that Japan's tree frogs are two kinds: one in the east and one in the west."}, body:'fish', zone:'water', draw:svgTadpole,
+      forms:[{stage:10, name:'Tadpole', jp:"オタマジャクシ", body:'fish', zone:'surface', draw:svgTadpoleReady},
+             {grow:true, morph:'tail', name:'Tree Frog', jp:"アマガエル", emoji:'🐸', body:'turtle', zone:'both', draw:svgFrog}]},
     {key:'ricefish', name:'Japanese Rice Fish', jp:"メダカ", fact:{ja:"(説明は次の版で、本物の生き物を調べてから書きます)", en:"(The real-animal notes come in the next version, after checking the real creature.)"}, body:'fish', zone:'water', draw:(mood)=>svgFish('#D8CBA0','#FFF6DA','#BFAE7E',mood)},
     {key:'pondloach', name:'Pond Loach', jp:"ドジョウ", fact:{ja:"(説明は次の版で、本物の生き物を調べてから書きます)", en:"(The real-animal notes come in the next version, after checking the real creature.)"}, body:'fish', zone:'water', draw:(mood)=>svgCatfish('#A08660','#F1E2C2','#7A6646',mood)},
     {key:'giantwaterbug', name:'Giant Water Bug', jp:"タガメ", fact:{ja:"(説明は次の版で、本物の生き物を調べてから書きます)", en:"(The real-animal notes come in the next version, after checking the real creature.)"}, hidden:true, body:'crab', zone:'water', draw:svgWaterBug},
-    {key:'dragonflynymph', name:'Dragonfly Nymph', jp:"ヤゴ", fact:{ja:"(説明は次の版で、本物の生き物を調べてから書きます)", en:"(The real-animal notes come in the next version, after checking the real creature.)"}, hidden:true, body:'shrimp', zone:'water', draw:svgDragonflyNymph,
-      forms:[{stage:10, name:'Dragonfly', jp:"トンボ", emoji:'✨', body:'fish', zone:'air', draw:svgDragonfly}]},
+    {key:'dragonflynymph', name:'Dragonfly Nymph', jp:"ヤゴ", fact:{ja:"トンボのなかま。田んぼで育ったヤゴは、夜に稲などの茎に登って、トンボになる。夏は高い山で過ごし、秋に田んぼへ戻ってくると、オスは真っ赤になる。", en:"A kind of dragonfly. The nymph grows up in a rice paddy, then climbs a plant at night to become a dragonfly. It spends the summer high in the mountains, and when it comes back in autumn, the male turns bright red."}, hidden:true, body:'shrimp', zone:'water', draw:svgDragonflyNymph,
+      forms:[{stage:10, name:'Dragonfly Nymph', jp:"ヤゴ", body:'cling', zone:'stem', draw:svgNymphReady},
+             {grow:true, morph:'emerge', name:'Autumn Darter', jp:"アキアカネ", emoji:'✨', body:'fish', zone:'air', draw:svgDragonfly}]},
   ],
   tidepool:[
     {key:'seaanemone', name:'Sea Anemone', jp:"イソギンチャク", fact:{ja:"(説明は次の版で、本物の生き物を調べてから書きます)", en:"(The real-animal notes come in the next version, after checking the real creature.)"}, body:'snail', draw:svgAnemone},
@@ -890,7 +987,7 @@ const SPECIES = {
 
 /* Shown small in the corner of the Save screen, so a bug report can say which version it was
    (GitHub Pages: a phone may keep showing an older copy). */
-const APP_VERSION = 'v44';
+const APP_VERSION = 'v45';
 document.getElementById('appVersion').textContent = 'Dance Ocean ' + APP_VERSION;
 
 /* ============ WORLDS ============
@@ -929,7 +1026,9 @@ const WORLDS = [
     bg:'radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(180deg,#8EC1F2,#4A7FD0 45%,#2F5FB2)' },
   /* v43 Rice Paddy: half sky, half water. surface = where the water starts (% from the top of the tank).
      Clean care with the meter named Water Level (paddy water is muddy by nature, so no murk: murk:false). */
+  /* v45: stems = where the rice stems stand in the background picture (viewBox 400x300, drawn with xMidYMax slice), so a creature can cling to one. */
   { id:'paddy', emoji:'🌾', name:'Rice Paddy', jp:'田んぼ', care:'clean', murk:false, surface:33,
+    stems:{w:400, h:300, xs:[31,96,161,226,291,356]},
     unlock:{type:'dex', count:18}, bgOpacity:0.8,
     firstVisitMessage:{en:'Farmers fill rice paddies with water, and lots of little friends move in.', ja:'田んぼには、農家の人が水を入れる。そこに、小さな生き物がたくさん住みつく。'},
     meter:{label:'Water Level', cls:'water', start:100},
@@ -1007,36 +1106,114 @@ function prevIsVisited(id){ const p = prevWorldOf(id); return !p || (state.world
 const TOTAL_SPECIES = WORLD_ORDER.reduce((n,id)=>n+(SPECIES[id]||[]).length, 0);
 
 
-/* ============ FORMS (v43): a creature that becomes another at some Stage (Tadpole -> Frog, Dragonfly Nymph -> Dragonfly) ============
-   The save code keeps only the species key and the Stage; the form always follows from the Stage, so old codes still work.
+/* ============ FORMS (v43, v45): a creature with more than one look (Tadpole -> Frog, Dragonfly Nymph -> Dragonfly) ============
+   v45: at Stage 10 the creature gets its "ready" look by itself and waits. It changes only when the child presses ✨ Grow Up and says yes.
+   The form is saved with the creature (codes from v44 and earlier have no form: it follows from the Stage, so a Frog comes back as a ready Tadpole).
    This is a feature of the creature (sp.forms), not a rule of the world. */
 const SHOW_FORM_BANNER = true; // v43: a banner when a creature changes form. Set to false to turn it off.
+const MORPH_MS = 1400;         // v45: how long the tail shrinks / the back glows before the new look
+const WINGS_MS = 2600;         // v45: a new Dragonfly opens its wings and rests this long before it flies
+const SHELL_FADE_MS = 15000;   // v45: the empty skin on the stem fades away in this time
+const DF_RIPEN_MS = 120000;    // v45: a new Dragonfly turns from pale yellow to red in this time (not saved)
+function aOrAn(name){ return /^[AEIOU]/i.test(name) ? 'an' : 'a'; } // "an Autumn Darter", "a Tree Frog"
 function speciesOf(world, key){ return (SPECIES[world]||[]).find(s=>s.key===key) || null; }
-function formIndexAt(sp, stage){ let i = 0; (sp.forms||[]).forEach((f,j)=>{ if(stage >= f.stage) i = j+1; }); return i; }
+/* the look that comes by itself at this Stage (never a grow form) */
+function formIndexAt(sp, stage){ let i = 0; (sp.forms||[]).forEach((f,j)=>{ if(!f.grow && f.stage!=null && stage >= f.stage && i===j) i = j+1; }); return i; }
 function formOf(sp, i){
   if(!i || !sp.forms || !sp.forms[i-1]) return {name:sp.name, jp:sp.jp, draw:sp.draw, body:sp.body||'fish', zone:sp.zone||'water', emoji:''};
   const f = sp.forms[i-1];
-  return {name:f.name, jp:f.jp, draw:f.draw, body:f.body||sp.body||'fish', zone:f.zone||sp.zone||'water', emoji:f.emoji||''};
+  return {name:f.name, jp:f.jp, draw:f.draw, body:f.body||sp.body||'fish', zone:f.zone||sp.zone||'water', emoji:f.emoji||'', grow:!!f.grow, morph:f.morph||''};
 }
 function formCount(sp){ return 1 + ((sp.forms||[]).length); }
-/* Sets name, look, body type and zone from the Stage. announce: show the banner (not while loading a save). */
-function applyForm(c, announce){
+/* the next look if it waits for ✨ Grow Up, else null */
+function nextGrowForm(c){
+  const sp = speciesOf(c.world, c.key); if(!sp || !sp.forms) return null;
+  const f = sp.forms[c.form||0];
+  return (f && f.grow) ? formOf(sp, (c.form||0)+1) : null;
+}
+function canGrowUp(c){ return !!(c && !c._morphing && nextGrowForm(c)); }
+/* the furthest look of each species the child has seen (0 = only the first). Saved, so Field Notes can show "?" for the rest. */
+function noteFormSeen(key, i){ if((state.formSeen[key]||0) < i) state.formSeen[key] = i; }
+function formSeenOf(key){ return state.formSeen[key]||0; }
+/* Set the look i: name, picture, body type and zone. announce: show the banner (only when the child grew it up). */
+function setForm(c, i, announce){
   const sp = speciesOf(c.world, c.key); if(!sp) return;
-  const i = formIndexAt(sp, c.stage);
   const had = c.form;
   if(had === i) return;
   const before = formOf(sp, had||0), after = formOf(sp, i);
   c.form = i;
-  c.name = after.name; c.speciesDraw = after.draw; c.zone = after.zone;
+  noteFormSeen(c.key, i);
+  c.name = after.name; c.zone = after.zone;
+  c.speciesDraw = (after.draw===svgDragonfly) ? (m)=>svgDragonfly(m, dragonflyRipe(c)) : after.draw;
   c.el.className = c.el.className.replace(/\bbody-\S+/, 'body-'+after.body);
-  const spriteEl = c.el.querySelector('.sprite'); if(spriteEl) spriteEl.innerHTML = after.draw(c.mood||'neutral');
+  const spriteEl = c.el.querySelector('.sprite'); if(spriteEl) spriteEl.innerHTML = c.speciesDraw(c.mood||'neutral');
+  applyCreatureScale(c); // the size may depend on the zone (a creature on a stem must fit above the water)
   if(had == null) return; // first time: just set up
-  if(after.zone !== 'water') c._emerge = true; // a frog or dragonfly comes up out of the water first
-  scheduleSwim(c);
   if(announce && SHOW_FORM_BANNER && c.world===state.activeWorld){
-    showBanner({en:`${after.emoji||'🎉'} The ${before.name} became a ${after.name}!`, ja:`${after.emoji||'🎉'} ${before.jp}が${after.jp}になったよ!`}, {top:'30%', ms:2800});
+    showBanner({en:`${after.emoji||'🎉'} The ${before.name} became ${aOrAn(after.name)} ${after.name}!`, ja:`${after.emoji||'🎉'} ${before.jp}が${after.jp}になったよ!`}, {top:'30%', ms:2800});
     burstSparkles();
   }
+}
+/* Called when the Stage changes: the ready look comes by itself (no banner: nothing to hurry). Never goes back, never grows up by itself. */
+function applyForm(c, announce){
+  const sp = speciesOf(c.world, c.key); if(!sp) return;
+  const auto = formIndexAt(sp, c.stage);
+  if(c.form == null){ setForm(c, auto, false); return; }
+  if(auto > c.form){ setForm(c, auto, false); if(!c._morphing) scheduleSwim(c); }
+}
+function dragonflyRipe(c){ return c._ripeStart ? Math.min(1, (Date.now()-c._ripeStart)/DF_RIPEN_MS) : 1; }
+function stillHere(c){ return state.worlds[c.world].creatures.includes(c); }
+/* ✨ Grow Up: the change the child chose */
+function growUp(c){
+  const next = nextGrowForm(c);
+  if(!next || c._morphing) return;
+  c._morphing = true;
+  clearTimeout(c._swimTimer);
+  const i = (c.form||0) + 1;
+  if(next.morph==='emerge'){
+    c.el.classList.add('emerging');
+    setTimeout(()=>{
+      if(!stillHere(c)){ c._morphing=false; return; }
+      leaveShell(c);
+      c.el.classList.remove('emerging');
+      c._ripeStart = Date.now();
+      c.el.classList.add('new-wings');
+      setForm(c, i, true);
+      updateHud();
+      setTimeout(()=>{
+        c.el.classList.remove('new-wings');
+        c._morphing = false;
+        if(stillHere(c)){ c._emerge = true; scheduleSwim(c); }
+        updateHud();
+      }, WINGS_MS);
+    }, MORPH_MS);
+  } else {
+    c.el.classList.add('morphing');
+    setTimeout(()=>{
+      c.el.classList.remove('morphing');
+      c._morphing = false;
+      if(!stillHere(c)) return;
+      setForm(c, i, true);
+      if(c.zone !== 'water') c._emerge = true; // a frog comes up out of the water first
+      scheduleSwim(c);
+      updateHud();
+    }, MORPH_MS);
+  }
+  updateHud();
+}
+/* the empty skin stays on the stem and fades away. It is not a creature: it can't be tapped, sold or saved. */
+function leaveShell(c){
+  const sh = document.createElement('div');
+  sh.className = 'creature-shell';
+  sh.dataset.world = c.world;
+  sh.style.setProperty('--fade', SHELL_FADE_MS+'ms');
+  ['left','top','width','height'].forEach(k=>{ sh.style[k] = c.el.style[k]; });
+  sh.style.zIndex = String(Math.max(0, parseInt(c.el.style.zIndex||'50')-1));
+  const sp = c.el.querySelector('.sprite');
+  sh.innerHTML = sp ? sp.innerHTML.replace(/class="back-glow" opacity="0"/,'class="back-glow-done" opacity=".35"') : ''; // the split back stays a little light on the empty skin
+  creatureLayer.appendChild(sh);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ sh.style.opacity = '0'; }));
+  setTimeout(()=>sh.remove(), SHELL_FADE_MS + 300);
 }
 /* Up-and-down range (top of the creature, % of the tank) for a zone. Worlds without a water surface: null (the old range). */
 function yRange(world, zone, visualPx){
@@ -1044,23 +1221,41 @@ function yRange(world, zone, visualPx){
   if(s==null) return null;
   if(zone==='air'){
     const h = tank.clientHeight || 300;
-    const hPct = (visualPx || STAGE_SIZES[1]) / h * 100;
+    const hPct = (visualPx || 34) / h * 100;
     return [4, Math.max(4, s - hPct)];
   }
   if(zone==='both') return [6, 80];
+  if(zone==='surface') return [s + 2, s + 12]; // v45: a ready Tadpole stays just under the water line
   return [s + 2, 80]; // water
+}
+/* v45: where a creature that clings to a stem sits: on one of the world's stems that is on screen, just above the water.
+   Each clinging creature takes its own stem; if there are more of them than stems, they line up higher on the same stems. null: no stems. */
+function stemSpot(c){
+  const cfg = WORLD_BY_ID[c.world], st = cfg.stems;
+  if(!st || cfg.surface==null) return null;
+  const W = tank.clientWidth || 370, H = tank.clientHeight || 300, vis = c._visual || 34;
+  const k = Math.max(st.w ? W/st.w : 1, st.h ? H/st.h : 1);
+  const offX = (W - st.w*k)/2;
+  const xs = st.xs.map(x=>offX + x*k).filter(px=>px - vis/2 >= 2 && px + vis/2 <= W - 2);
+  if(!xs.length) return null;
+  const clingers = state.worlds[c.world].creatures.filter(x=>x.zone==='stem').sort((a,b)=>a.id-b.id);
+  const n = Math.max(0, clingers.indexOf(c));
+  const px = xs[n % xs.length], level = Math.floor(n / xs.length);
+  const topPx = Math.max(2, cfg.surface/100*H - vis*(1+level) - 3);
+  return {x:(px - vis/2)/W*100, y:topPx/H*100};
 }
 
 /* ============ GAME STATE ============ */
 const GROWTH_THRESHOLD = 12;
 const NEW_FRIEND_COST = 100;
 const MAX_CREATURES_PER_WORLD = 8;
-const STAGE_SIZES = [0]; // px, index = stage (1..30). Quadratic ramp: modest at first, wild by the end.
+const STAGE_SIZES = [0]; // index = stage (1..30). Since v45 only used to count how much the creatures dirty the water (the clean care type), not for the size on screen.
 for(let i=1;i<=30;i++){ STAGE_SIZES.push(Math.round(28 + i*6 + i*i*0.3)); }
 const MAX_STAGE = STAGE_SIZES.length - 1;
 const state = {
   gems:0, food:3, activeWorld:'ocean', musicOn:false, discovered:new Set(),
   missionsCompleted:[], dexUnseen:false, dexNew:[], dexLang:'en', loading:false, soundOn:true, // dexLang = page language: English first each time the game opens; 日本語 button switches (kept while playing)
+  formSeen:{}, // v45: species key -> the furthest look seen (Field Notes shows "?" for the rest). Saved.
   progress:{}, // mission progress: 'full:<world>' = times the meter filled, 'listen:<world>' = names heard in that world, '<missionId>' = current good-state streak
   worlds:{}
 };
@@ -1126,6 +1321,7 @@ const addBtn = document.getElementById('addBtn');
 const treatBtn = document.getElementById('treatBtn');
 const TREAT_COST = 8;
 const releaseBtn = document.getElementById('releaseBtn');
+const growBtn = document.getElementById('growBtn');
 const sellBtn = document.getElementById('sellBtn');
 const dexSelBtn = document.getElementById('dexSelBtn');
 const SELL_REWARD = 100;
@@ -1215,6 +1411,7 @@ function updateHud(){
   releaseBtn.style.display = hasSelection ? 'inline-flex' : 'none';
   sellBtn.style.display = hasSelection ? 'inline-flex' : 'none';
   dexSelBtn.style.display = hasSelection ? 'inline-flex' : 'none';
+  growBtn.style.display = canGrowUp(sel) ? 'inline-flex' : 'none'; // v45: only for a selected creature that is ready
   actionBtn.disabled = !w.unlocked;
   actionBtn.classList.toggle('hint', !!(care.quiet && state.musicOn && w.unlocked && !sel));
   updateLockProgress();
@@ -1474,9 +1671,9 @@ function updateReadBtn(){
   b.classList.toggle('muted', !state.soundOn);
   b.setAttribute('aria-label', state.soundOn ? 'Read aloud' : 'Read aloud (sound is off)');
 }
-/* v43: for a creature with two forms, tapping the big picture switches between them (name, Japanese name and ▶ Read follow).
-   It starts with the first form (Tadpole / Dragonfly Nymph), or the form of the selected creature when opened with 📖.
-   Which form was shown is not saved. */
+/* v43, v45: for a creature with more than one look (first, ready, grown up), tapping the big picture shows the next one (name, Japanese name and ▶ Read follow).
+   A look the child has not seen yet shows "?" (state.formSeen, saved). It starts with the first look, or the look of the selected creature when opened with 📖.
+   Which look was shown is not saved. */
 function openDexPage(key, formIdx, swapped){
   stopReading();
   setDexTabs(false);
@@ -1490,7 +1687,8 @@ function openDexPage(key, formIdx, swapped){
   const canGo = state.worlds[cfg.id].unlocked && state.activeWorld!==cfg.id;
   const nForms = formCount(sp);
   const fi = (formIdx>0 && formIdx<nForms) ? formIdx : 0;
-  const form = formOf(sp, fi);
+  const unseen = fi > formSeenOf(sp.key);
+  const form = unseen ? {name:'???', jp:'', draw:()=>`<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg"><text x="50" y="44" font-size="40" text-anchor="middle">❓</text></svg>`} : formOf(sp, fi);
   const bigPic = nForms>1
     ? `<button class="big form-toggle${swapped?' swapped':''}" id="dexBigBtn" type="button" aria-label="Change: ${form.name}">${form.draw('happy')}</button>`
     : `<div class="big">${sp.draw('happy')}</div>`;
@@ -1500,7 +1698,7 @@ function openDexPage(key, formIdx, swapped){
       <button class="dex-small" id="dexLangBtn">${lang==='en' ? '日本語' : 'English'}</button>
     </div>
     ${bigPic}
-    <div class="name-row"><p class="en-name">${form.name}</p><button class="dex-small" id="dexReadBtn" aria-label="Read aloud">▶ Read</button></div>
+    <div class="name-row"><p class="en-name">${form.name}</p><button class="dex-small" id="dexReadBtn" aria-label="Read aloud"${unseen?' style="display:none;"':''}>▶ Read</button></div>
     <p class="jp-name">${form.jp}</p>
     <p class="fact" lang="${lang}">${sp.fact[lang]}</p>
     <p class="voice-note" id="dexVoiceNote" style="display:none;"></p>
@@ -1632,6 +1830,14 @@ function removeCreature(world, id){
   checkFullHouse(world);
   return c;
 }
+/* v45: ✨ Grow Up — the child chooses when a ready creature changes. Asked first, because it can't change back. */
+growBtn.addEventListener('click', ()=>{
+  const w = state.worlds[state.activeWorld];
+  const sel = w.selectedId != null ? w.creatures.find(c=>c.id===w.selectedId) : null;
+  const next = sel ? nextGrowForm(sel) : null;
+  if(!next) return;
+  showConfirm({ en:`Turn into ${aOrAn(next.name)} ${next.name}?`, ja:`${next.jp}にする?` }, 'Grow Up', ()=>{ if(stillHere(sel)) growUp(sel); });
+});
 releaseBtn.addEventListener('click', ()=>{
   const w = state.worlds[state.activeWorld];
   if(w.selectedId==null) return;
@@ -1667,11 +1873,12 @@ sellBtn.addEventListener('click', ()=>{
 
 /* ============ SAVE CODE ============
    New format (v28~), starts with "D2":
-     D2|gems|food|activeWorldId|discoveredKeys|missionIds|progress|listenCount|worlds
+     D2|gems|food|activeWorldId|discoveredKeys|missionIds|progress|listenCount|worlds|formsSeen
      (listenCount is kept only for v28 codes; since v29 the count lives in progress as 'listen:<world>' and this field is 0)
      progress: "key=value" pairs, comma-separated
      worlds:   per world "id:unlocked:meter:creatures:visited", separated by ";" (visited added in v29; missing = same as unlocked)
-     creatures:"key.stage.growth", comma-separated
+     creatures:"key.stage.growth.form", comma-separated (form added in v45; missing = follows from the Stage)
+     formsSeen: "key=furthest look seen" pairs, comma-separated (added in v45; missing = from the creatures in the code)
    Worlds are stored by id (not by position), so adding worlds later never breaks old codes.
    Codes from v27 and earlier (no "D2" at the start) are still read. */
 const SAVE_TAG = 'D2';
@@ -1680,17 +1887,18 @@ function exportSave(){
   const progressCSV = Object.keys(state.progress).filter(k=>state.progress[k]).map(k=>k+'='+state.progress[k]).join(',');
   const worldsSeg = WORLDS.map(cfg=>{
     const w = state.worlds[cfg.id];
-    const cr = w.creatures.map(c=>`${c.key}.${c.stage}.${Math.floor(c.growth)}`).join(',');
+    const cr = w.creatures.map(c=>`${c.key}.${c.stage}.${Math.floor(c.growth)}.${c.form||0}`).join(','); // v45: the look is saved (4th field)
     return [cfg.id, w.unlocked?1:0, w.meter, cr, w.tabSeen?1:0].join(':');
   }).join(';');
+  const seenCSV = Object.keys(state.formSeen).filter(k=>state.formSeen[k]>0).map(k=>k+'='+state.formSeen[k]).join(','); // v45: added at the end
   const raw = [SAVE_TAG, state.gems, state.food, state.activeWorld, [...state.discovered].join(','),
-               state.missionsCompleted.join(','), progressCSV, 0, worldsSeg].join('|');
+               state.missionsCompleted.join(','), progressCSV, 0, worldsSeg, seenCSV].join('|');
   return btoa(unescape(encodeURIComponent(raw)));
 }
 function csv(s){ return s ? s.split(',').filter(Boolean) : []; }
 function parseCurrentSave(parts){
   if(parts.length < 9) return null;
-  const [, gems, food, active, disc, miss, prog, listen, worldsSeg] = parts;
+  const [, gems, food, active, disc, miss, prog, listen, worldsSeg, seen] = parts;
   const progress = {};
   csv(prog).forEach(pair=>{ const i = pair.lastIndexOf('='); if(i>0) progress[pair.slice(0,i)] = Number(pair.slice(i+1))||0; });
   const worlds = {};
@@ -1698,10 +1906,12 @@ function parseCurrentSave(parts){
     if(!seg) return;
     const [id, un, meter, cr, vis] = seg.split(':');
     worlds[id] = { unlocked: un==='1', meter:Number(meter), visited: vis==null ? un==='1' : vis==='1',
-      creatures: csv(cr).map(e=>{ const [key, st, gr] = e.split('.'); return {key, stage:parseInt(st)||1, growth:parseInt(gr)||0}; }) };
+      creatures: csv(cr).map(e=>{ const [key, st, gr, fm] = e.split('.'); return {key, stage:parseInt(st)||1, growth:parseInt(gr)||0, form: fm==null ? null : (parseInt(fm)||0)}; }) };
   });
+  const formSeen = {};
+  csv(seen).forEach(pair=>{ const i = pair.lastIndexOf('='); if(i>0) formSeen[pair.slice(0,i)] = parseInt(pair.slice(i+1))||0; });
   return { gems:parseInt(gems)||0, food:parseInt(food), active, discovered:csv(disc), missions:csv(miss),
-           progress, listenCount:parseInt(listen)||0, worlds };
+           progress, listenCount:parseInt(listen)||0, worlds, formSeen };
 }
 function parseLegacySave(parts){
   // v27 layout: gems|food|activeWorldIdx|discoveredKeys|missionIds|missionProgress|unlockedFlags|meters|creatures
@@ -1728,6 +1938,8 @@ function importSave(code){
   if(!data) return false;
   state.loading = true;
   Object.values(state.worlds).forEach(w=>{ w.creatures.forEach(c=>{ clearTimeout(c._swimTimer); c.el.remove(); }); w.creatures=[]; w.selectedId=null; });
+  creatureLayer.querySelectorAll('.creature-shell').forEach(el=>el.remove());
+  state.formSeen = Object.assign({}, data.formSeen||{});
   state.gems = data.gems;
   state.food = isNaN(data.food) ? 3 : data.food;
   // v40: River became a Japanese river; the otter (extinct in Japan) was replaced by the giant salamander
@@ -1750,8 +1962,10 @@ function importSave(code){
         if(!SPECIES[cfg.id].some(s=>s.key===cd.key)) return; // unknown creature: skip instead of crashing
         const c = spawnCreature(cfg.id, cd.key);
         c.stage = Math.min(MAX_STAGE, cd.stage); c.growth = cd.growth;
-        c.el.style.width = STAGE_SIZES[c.stage]+'px'; c.el.style.height = STAGE_SIZES[c.stage]+'px';
-        applyForm(c, false);
+        // v45: the saved look; codes from v44 and earlier have none, so it follows from the Stage (a Frog then comes back as a ready Tadpole)
+        const sp = speciesOf(cfg.id, cd.key);
+        if(cd.form!=null) setForm(c, Math.max(formIndexAt(sp, c.stage), Math.min(cd.form, formCount(sp)-1)), false);
+        else applyForm(c, false);
       });
     }
     updateZoom(cfg.id);
@@ -1791,8 +2005,8 @@ function spawnCreature(world, speciesKey){
   const id = idCounter++;
   el.className = 'creature body-'+(sp.body||'fish');
   el.dataset.world = world;
-  el.style.width = STAGE_SIZES[1]+'px'; el.style.height = STAGE_SIZES[1]+'px';
-  const zr = yRange(world, formOf(sp,0).zone, STAGE_SIZES[1]);
+  el.style.width = SIZE_MIN+'px'; el.style.height = SIZE_MIN+'px';
+  const zr = yRange(world, formOf(sp,0).zone, SIZE_MIN);
   const startX = 10+Math.random()*70, startY = zr ? zr[0] + Math.random()*(zr[1]-zr[0]) : 12+Math.random()*62;
   el.style.left = startX+'%'; el.style.top = startY+'%';
   el.innerHTML = `<div class="sprite">${sp.draw('neutral')}</div>`;
@@ -1865,14 +2079,36 @@ async function playHeadphoneMoment(c){
 }
 
 function scheduleSwim(c){
+  if(c._morphing) return; // v45: keeps still while growing up
+  const W = tank.clientWidth || 370, H = tank.clientHeight || 300;
+  const visW = (c._visual||34)/W*100, visH = (c._visual||34)/H*100;
+  if(c.zone==='stem'){ // v45: climbs onto a stem and clings there
+    const spot = stemSpot(c);
+    if(spot){
+      const far = Math.abs(spot.x-c.x) + Math.abs(spot.y-c.y) > 0.5;
+      const dur = far ? 3000 : 0;
+      c.el.style.transition = `left ${dur}ms ease-in-out, top ${dur}ms ease-in-out, width .4s, height .4s, transform .6s`;
+      c.el.style.left = spot.x+'%'; c.el.style.top = spot.y+'%';
+      c.x = spot.x; c.y = spot.y; c.dir = 1;
+      const sprite = c.el.querySelector('.sprite'); sprite.style.transform = 'none';
+      c.el.style.setProperty('--flip', 'scaleX(1)');
+      clearTimeout(c._swimTimer);
+      return;
+    }
+  }
   const dx = (Math.random()*50-25), dy=(Math.random()*40-20);
-  const newX = Math.min(82, Math.max(4, c.x+dx));
-  let zr = yRange(c.world, c._emerge ? 'air' : (c.zone||'water'), c._visual);
+  const xMax = Math.max(4, Math.min(82, 99 - visW)); // v45: a big creature stays inside the tank
+  const newX = Math.min(xMax, Math.max(Math.min(4, xMax), c.x+dx));
+  let zr = yRange(c.world, c._emerge ? 'air' : (c.zone==='stem' ? 'surface' : (c.zone||'water')), c._visual);
   c._emerge = false;
+  const yCap = (lo, hi)=>[lo, Math.max(lo, Math.min(hi, 99 - visH))];
   let newY;
-  if(!zr) newY = Math.min(80, Math.max(6, c.y+dy));
-  else if(zr[1]-zr[0] < 20 || c.y < zr[0] || c.y > zr[1]) newY = zr[0] + Math.random()*(zr[1]-zr[0]); // narrow band, or just moved to a new zone
-  else newY = Math.min(zr[1], Math.max(zr[0], c.y+dy));
+  if(!zr){ const [lo,hi] = yCap(6, 80); newY = Math.min(hi, Math.max(lo, c.y+dy)); }
+  else {
+    zr = yCap(zr[0], zr[1]);
+    if(zr[1]-zr[0] < 20 || c.y < zr[0] || c.y > zr[1]) newY = zr[0] + Math.random()*(zr[1]-zr[0]); // narrow band, or just moved to a new zone
+    else newY = Math.min(zr[1], Math.max(zr[0], c.y+dy));
+  }
   c.dir = (newX >= c.x) ? 1 : -1;
   const dur = 3500 + Math.random()*2500;
   c.el.style.transition = `left ${dur}ms ease-in-out, top ${dur}ms ease-in-out, width .4s, height .4s, transform .6s`;
@@ -1887,41 +2123,53 @@ function scheduleSwim(c){
   c._swimTimer = setTimeout(()=>scheduleSwim(c), dur);
 }
 
-/* Each creature is shrunk by the world's zoom, but never below MIN_VISUAL_PX on screen
-   (about the size of a newborn), and always gets a tap area of at least MIN_TAP_PX.
-   Smaller creatures sit in front, so a huge creature can't cover them. */
-const MIN_VISUAL_PX = 32;
+/* v45: the size on screen comes from the Stage and the size of the tank. The background no longer shrinks.
+   A newborn is SIZE_MIN px; the biggest (Stage 30) is SIZE_MAX_SHARE of the tank's typical side (square root of its area),
+   but never more than SIZE_MAX_SHORT of its short side. It grows fast at first and slower later (SIZE_EASE of the growth eases out,
+   the rest is even), so every Stage is still a bit bigger at the end.
+   (v44 and before: past ~70px everyone was shrunk together and the background receded instead, so from about Stage 6 the biggest creature
+   looked the same size, and the shrinking background cut the rice and rocks in Rice Paddy and Tide Pool.)
+   Every creature has a tap area of at least MIN_TAP_PX, and smaller creatures sit in front. */
+const SIZE_MIN = 34;
+const SIZE_MAX_SHARE = 0.30;
+const SIZE_MAX_SHORT = 0.55;
+const SIZE_EASE = 0.6;
 const MIN_TAP_PX = 48;
+function sizeMax(){
+  const W = tank.clientWidth || 370, H = tank.clientHeight || 570;
+  return Math.max(SIZE_MIN, Math.min(SIZE_MAX_SHARE*Math.sqrt(W*H), SIZE_MAX_SHORT*Math.min(W,H)));
+}
+function visualSize(stage){
+  const t = (Math.max(1, Math.min(MAX_STAGE, stage)) - 1) / (MAX_STAGE - 1);
+  const f = SIZE_EASE*(1 - (1-t)*(1-t)) + (1-SIZE_EASE)*t;
+  return Math.round((SIZE_MIN + (sizeMax() - SIZE_MIN) * f)*10)/10;
+}
 function applyCreatureScale(c){
-  const w = state.worlds[c.world];
-  const size = STAGE_SIZES[c.stage];
-  const scale = Math.min(1, Math.max(w.zoom||1, MIN_VISUAL_PX/size));
-  const visual = size*scale;
-  c._visual = visual;
-  const hitPad = Math.max(0, (MIN_TAP_PX - visual)/2) / scale; // in unscaled px
-  c.el.style.setProperty('--zoom', scale.toFixed(4));
-  c.el.style.setProperty('--hit', hitPad.toFixed(1)+'px');
+  let size = visualSize(c.stage);
+  const surf = WORLD_BY_ID[c.world].surface;
+  if(c.zone==='stem' && surf!=null) size = Math.max(SIZE_MIN, Math.min(size, surf/100*(tank.clientHeight||300) - 4)); // must fit above the water (a low tank when the phone is sideways)
+  c._visual = size;
+  c.el.style.width = size+'px'; c.el.style.height = size+'px';
+  c.el.style.setProperty('--zoom', '1');
+  c.el.style.setProperty('--hit', (Math.max(0, (MIN_TAP_PX - size)/2)).toFixed(1)+'px');
   c.el.style.zIndex = String(100 - c.stage);
 }
+/* name kept from v44: sets the size of every creature in the world (after growing, loading, or when the screen changes) */
 function updateZoom(world){
-  const w = state.worlds[world];
-  const maxSize = w.creatures.length ? Math.max(...w.creatures.map(c=>STAGE_SIZES[c.stage])) : STAGE_SIZES[1];
+  const w = state.worlds[world]; if(!w) return;
   w.maxStage = w.creatures.length ? Math.max(...w.creatures.map(c=>c.stage)) : 1;
-  const cap = 70;
-  let zoom = maxSize > cap ? cap / maxSize : 1;
-  zoom = Math.max(0.12, Math.min(1, zoom));
-  w.zoom = zoom;
   w.creatures.forEach(applyCreatureScale);
-  if(world === state.activeWorld){
-    const bgZoom = 1 - (1-zoom)*0.45; // background recedes more gently -> parallax depth
-    bgLayer.style.transform = `scale(${bgZoom})`;
-  }
+  w.creatures.forEach(c=>{ if(c.zone==='stem' && !c._morphing) scheduleSwim(c); }); // a creature on a stem keeps just above the water at its new size
 }
+/* the tank changes size when the phone turns, and when a selected creature's buttons need a second row: sizes and stem spots follow */
+let resizeTimer = null;
+function onTankResize(){ clearTimeout(resizeTimer); resizeTimer = setTimeout(()=>updateZoom(state.activeWorld), 200); }
+if('ResizeObserver' in window) new ResizeObserver(onTankResize).observe(tank);
+else window.addEventListener('resize', onTankResize);
 function addGrowth(c, amount){
   c.growth += amount;
   if(c.growth >= GROWTH_THRESHOLD && c.stage < MAX_STAGE){
     c.growth = 0; c.stage++;
-    c.el.style.width = STAGE_SIZES[c.stage]+'px'; c.el.style.height = STAGE_SIZES[c.stage]+'px';
     state.gems += 2;
     updateZoom(c.world);
     applyForm(c, true);
@@ -1983,10 +2231,12 @@ function refreshMoods(){
       if(uneasy) mood = 'uneasy';
       else if(elapsed < 15000) mood = 'happy';
       else if(elapsed > 45000) mood = 'sleepy';
-      if(mood !== c.mood){
+      const ripening = c._ripeStart && !c._ripeDone; // v45: a new Dragonfly turns red bit by bit
+      if(mood !== c.mood || ripening){
         c.mood = mood;
         const spriteEl = c.el.querySelector('.sprite');
-        if(spriteEl) spriteEl.innerHTML = c.speciesDraw(mood);
+        if(spriteEl && !c._morphing) spriteEl.innerHTML = c.speciesDraw(mood);
+        if(ripening && dragonflyRipe(c) >= 1) c._ripeDone = true;
       }
     });
   });
@@ -2038,7 +2288,8 @@ function switchWorld(world){
   bgLayer.querySelectorAll('svg').forEach(svg=>{ svg.style.display = svg.classList.contains('bg-'+world) ? 'block' : 'none'; });
   const overlay = tank.querySelector('.locked-overlay'); if(overlay) overlay.remove();
   document.querySelectorAll('.creature').forEach(el=>{ el.style.display = (el.dataset.world===world) ? 'block' : 'none'; });
-  bgLayer.style.transform = `scale(${1 - (1-(state.worlds[world].zoom||1))*0.45})`;
+  creatureLayer.querySelectorAll('.creature-shell').forEach(el=>el.remove());
+  updateZoom(world); // v45: the background never shrinks; sizes follow the tank (it may have changed while away)
   if(!state.worlds[world].unlocked) renderLockOverlay(world);
   refreshMoods();
   sayQuietPlease(); // arriving in a quiet world with music on counts as music starting there
