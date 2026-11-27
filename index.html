@@ -118,7 +118,7 @@
   @keyframes squish{0%{transform:scale(1) var(--flip);}40%{transform:scale(1.16,.84) var(--flip);}100%{transform:scale(1) var(--flip);}}
   /* v45: growing up by choice. A ready creature that clings to a stem keeps still, only its legs twitch now and then. */
   .creature.body-cling .sprite{transition:none;}
-  .creature .sprite .legs{transform-box:fill-box;transform-origin:50% 50%;animation:legTwitch 6s ease-in-out infinite;}
+  .creature .sprite .legs{transform-box:fill-box;transform-origin:50% 50%;animation:legTwitch var(--twitch,6s) ease-in-out var(--twitch-delay,0s) infinite;}
   @keyframes legTwitch{0%,84%,100%{transform:rotate(0deg);}88%{transform:rotate(7deg);}92%{transform:rotate(-6deg);}96%{transform:rotate(3deg);}}
   /* Tadpole -> Frog: the tail shrinks away */
   .creature .sprite .tail{transform-box:fill-box;transform-origin:100% 50%;transition:transform 1.4s ease-in, opacity 1.4s ease-in;}
@@ -782,18 +782,20 @@ function svgTadpole(mood){
 }
 function svgTadpoleReady(mood){
   // Ready to leave the water: back legs first, then the front legs (left one first) — all four are out, the tail is still long.
+  // The back leg folds in a Z like a grown frog's: thigh, shin, and a long ankle-and-foot with webbed toes (frogs have one more leg part than us).
   // It has stopped eating and breathes air, so it waits just under the water line.
   return `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
     <g class="tail">
       <path d="M48,25 Q30,10 4,22 Q2,30 4,38 Q30,49 48,37 Z" fill="#E8E2C4" fill-opacity=".75" stroke="#F4EEDC" stroke-width="1.5"/>
       <path d="M50,28 Q30,26 6,30 Q30,35 50,34 Z" fill="#7E7C48"/>
     </g>
-    <path d="M50,42 Q40,52 46,55 L58,56" stroke="#7E8A48" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <g fill="#9AAE5A"><circle cx="59" cy="56.5" r="1.8"/><circle cx="62" cy="55" r="1.8"/></g>
     <ellipse cx="66" cy="31" rx="24" ry="16.5" fill="#8C8E52" stroke="#F1E6CC" stroke-width="2.2"/>
     <ellipse cx="68" cy="38" rx="16" ry="7" fill="#CBC894"/>
-    <path d="M76,42 L80,51 L85,51" stroke="#7E8A48" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="86" cy="51" r="1.6" fill="#9AAE5A"/>
+    <path d="M50,37 L63,47 L47,53" stroke="#6E7A3E" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M47,53 L37,54" stroke="#6E7A3E" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M38,54 L29,50.5 L31.5,54.5 L28.5,58 L38,56 Z" fill="#A6B866" stroke="#6E7A3E" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M76,43 L78,50 L84,51" stroke="#7E8A48" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#9AAE5A"><circle cx="85.5" cy="50" r="1.3"/><circle cx="86" cy="52.5" r="1.3"/></g>
     <path d="M88,34 Q92,36 89,39" stroke="#4E4428" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     ${eyeSVG(80,23,5,mood)}
   </svg>`;
@@ -801,12 +803,14 @@ function svgTadpoleReady(mood){
 function svgFrog(mood){
   // Tree frog (Japanese tree frogs, east and west): small and compact, bright yellow-green, pale belly,
   // a dark band from the nose through the eye and over the eardrum (how it differs from Schlegel's green tree frog), round sticky pads on the toes.
+  // Sitting, the back leg folds in a Z: the thigh runs forward to the knee, the shin back to the ankle, then the long ankle-and-foot forward again.
   return `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
-    <path d="M36,46 Q20,44 20,52 Q22,57 38,56 L50,56" stroke="#5AAE3C" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <g fill="#8BD06A"><circle cx="52" cy="56" r="2.5"/><circle cx="55.5" cy="54" r="2.3"/><circle cx="48" cy="57.5" r="2.1"/></g>
     <path d="M26,42 Q26,22 54,18 Q78,16 88,26 Q94,32 90,40 Q80,50 56,50 Q30,52 26,42 Z" fill="#6CC24A"/>
     <path d="M32,45 Q56,53 86,41 Q78,49 56,50 Q36,51 32,45 Z" fill="#EAF6D4"/>
-    <ellipse cx="40" cy="42" rx="12" ry="8" fill="#5AAE3C"/>
+    <path d="M50,47 L27,54 L50,57" stroke="#4E9E34" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49,57 L59,53.5 M49,57 L60,57 M49,57 L57,59.5" stroke="#4E9E34" stroke-width="2.2" stroke-linecap="round"/>
+    <g fill="#8BD06A"><circle cx="59.5" cy="53.5" r="2"/><circle cx="60.5" cy="57" r="2"/><circle cx="57.5" cy="59.3" r="1.8"/></g>
+    <path d="M28,40 Q40,36 52,44 Q55,49 50,50 Q38,50 29,46 Z" fill="#5AAE3C" stroke="#4E9E34" stroke-width="1"/>
     <path d="M74,43 L78,53" stroke="#5AAE3C" stroke-width="4.5" stroke-linecap="round"/>
     <g fill="#8BD06A"><circle cx="76" cy="55" r="2.2"/><circle cx="80" cy="54.5" r="2.2"/></g>
     <path d="M91,30 Q85,25 78,25 Q70,26 64,34" stroke="#3E4A30" stroke-width="3.6" fill="none" stroke-linecap="round"/>
@@ -835,7 +839,8 @@ function svgDragonflyNymph(mood){
 }
 function svgNymphReady(mood){
   // Ready to come out: the wing buds have swollen, it has stopped eating and climbed a rice stem, head up. Seen from the back.
-  return `<svg viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg">
+  // drawn in a square (the creature box is square) so the tall body fits inside it and doesn't reach down into the water
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20,0)">
     <g class="legs" stroke="#6A7038" stroke-width="3.4" stroke-linecap="round" fill="none">
       <path d="M22,36 L10,30 L6,22"/><path d="M38,36 L50,30 L54,22"/>
       <path d="M21,44 L8,46 L4,54"/><path d="M39,44 L52,46 L56,54"/>
@@ -850,7 +855,7 @@ function svgNymphReady(mood){
     <g class="back-glow" opacity="0"><ellipse cx="30" cy="42" rx="11" ry="12" fill="#FFF6B0"/><path d="M30,32 L30,52" stroke="#E8B830" stroke-width="2" stroke-linecap="round"/></g>
     <path d="M14,24 Q14,12 30,12 Q46,12 46,24 Q44,32 30,32 Q16,32 14,24 Z" fill="#8E9250" stroke="#F1EFD2" stroke-width="2"/>
     ${eyeSVG(21,21,4.5,mood)}${eyeSVG(39,21,4.5,mood)}
-  </svg>`;
+  </g></svg>`;
 }
 /* v45: a new Dragonfly is pale yellow and turns red while you watch (ripe: 0 = just out, 1 = red).
    Real Akiakane turn red over weeks; here it is quick (the "how" may be make-believe, spec 2.10). */
@@ -1144,6 +1149,7 @@ function setForm(c, i, announce){
   c.form = i;
   noteFormSeen(c.key, i);
   c.name = after.name; c.zone = after.zone;
+  if(c.zone !== 'stem') c._stem = null;
   c.speciesDraw = (after.draw===svgDragonfly) ? (m)=>svgDragonfly(m, dragonflyRipe(c)) : after.draw;
   c.el.className = c.el.className.replace(/\bbody-\S+/, 'body-'+after.body);
   const spriteEl = c.el.querySelector('.sprite'); if(spriteEl) spriteEl.innerHTML = c.speciesDraw(c.mood||'neutral');
@@ -1229,20 +1235,28 @@ function yRange(world, zone, visualPx){
   return [s + 2, 80]; // water
 }
 /* v45: where a creature that clings to a stem sits: on one of the world's stems that is on screen, just above the water.
-   Each clinging creature takes its own stem; if there are more of them than stems, they line up higher on the same stems. null: no stems. */
+   Once it has a stem, that stem is its own (c._stem, in picture units): it stays there when the tank changes size
+   (a phone turned, or a selected creature's buttons taking a second row) and when other creatures come or go.
+   It moves only if its stem goes off screen, to the nearest stem nobody else holds. If every stem is held, it lines up higher on the nearest one.
+   null: no stems in this world. */
 function stemSpot(c){
   const cfg = WORLD_BY_ID[c.world], st = cfg.stems;
   if(!st || cfg.surface==null) return null;
   const W = tank.clientWidth || 370, H = tank.clientHeight || 300, vis = c._visual || 34;
   const k = Math.max(st.w ? W/st.w : 1, st.h ? H/st.h : 1);
   const offX = (W - st.w*k)/2;
-  const xs = st.xs.map(x=>offX + x*k).filter(px=>px - vis/2 >= 2 && px + vis/2 <= W - 2);
-  if(!xs.length) return null;
-  const clingers = state.worlds[c.world].creatures.filter(x=>x.zone==='stem').sort((a,b)=>a.id-b.id);
-  const n = Math.max(0, clingers.indexOf(c));
-  const px = xs[n % xs.length], level = Math.floor(n / xs.length);
+  const toPx = x=>offX + x*k;
+  const fits = st.xs.filter(x=>toPx(x) - vis/2 >= 2 && toPx(x) + vis/2 <= W - 2);
+  if(!fits.length) return null;
+  const others = state.worlds[c.world].creatures.filter(x=>x!==c && x.zone==='stem' && x._stem!=null);
+  if(c._stem==null || !fits.includes(c._stem)){
+    const here = c.x/100*W + vis/2;
+    const byNear = fits.slice().sort((a,b)=>Math.abs(toPx(a)-here) - Math.abs(toPx(b)-here));
+    c._stem = byNear.find(x=>!others.some(o=>o._stem===x)) ?? byNear[0];
+  }
+  const level = others.filter(o=>o._stem===c._stem && o.id < c.id).length;
   const topPx = Math.max(2, cfg.surface/100*H - vis*(1+level) - 3);
-  return {x:(px - vis/2)/W*100, y:topPx/H*100};
+  return {x:(toPx(c._stem) - vis/2)/W*100, y:topPx/H*100};
 }
 
 /* ============ GAME STATE ============ */
@@ -2004,6 +2018,8 @@ function spawnCreature(world, speciesKey){
   const el = document.createElement('div');
   const id = idCounter++;
   el.className = 'creature body-'+(sp.body||'fish');
+  el.style.setProperty('--twitch', (5 + Math.random()*4).toFixed(1)+'s');        // v45: legs that twitch now and then do it each at its own time,
+  el.style.setProperty('--twitch-delay', (-Math.random()*9).toFixed(1)+'s');     // not all together
   el.dataset.world = world;
   el.style.width = SIZE_MIN+'px'; el.style.height = SIZE_MIN+'px';
   const zr = yRange(world, formOf(sp,0).zone, SIZE_MIN);
